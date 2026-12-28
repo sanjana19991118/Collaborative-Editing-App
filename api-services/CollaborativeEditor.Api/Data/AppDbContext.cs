@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
+namespace CollaborativeEditor.Api.Data;
+
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
@@ -13,7 +15,6 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
-        // Configure composite primary key for DocumentAccess mapping table
         modelBuilder.Entity<DocumentAccess>()
             .HasKey(da => new { da.DocumentId, da.UserId });
 
