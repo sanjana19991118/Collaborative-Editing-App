@@ -1,23 +1,32 @@
 :root {
-  --surface-canvas: #FCFBFB;
-  --surface-card: #FCFBFB;
-  --accent-blush: #DBB0CF;
-  --accent-lime: #C6ED58;
-  --ink-plum: #3E2F59;
-  --border-plum: #3E2F59;
-  --border-subtle: #E6DCE6;
+  --surface-canvas: #FCFBF7;
+  --surface-card: color-mix(in srgb, #FCFBF7 92%, white);
+  --ink-primary: #252B14;
+  --accent-berry: #D33243;
+  --accent-rose: #E07C8E;
+  --accent-moss: #A9BF53;
+  --accent-olive: #718804;
+  --accent-teal: #3B9890;
+  --accent-mint: #A0D8CD;
+  --border-subtle: color-mix(in srgb, #718804 24%, #FCFBF7);
+  --text-muted: color-mix(in srgb, #252B14 62%, #FCFBF7);
+  --surface-rose: color-mix(in srgb, #E07C8E 18%, #FCFBF7);
+  --surface-mint: color-mix(in srgb, #A0D8CD 22%, #FCFBF7);
+  --focus-ring: color-mix(in srgb, #3B9890 42%, transparent);
+  --status-error: #D33243;
+
   --bg-canvas: var(--surface-canvas);
-  --accent-soft: var(--accent-blush);
-  --accent-cta: var(--accent-lime);
-  --ink-primary: var(--ink-plum);
-  --accent-soft: color-mix(in srgb, var(--accent-blush) 28%, var(--surface-canvas));
-  --accent-hover: color-mix(in srgb, var(--accent-lime) 82%, var(--accent-blush));
-  --focus-ring: color-mix(in srgb, var(--accent-blush) 58%, transparent);
-  --remote-cursor-default: var(--ink-plum);
+  --accent-blush: var(--accent-rose);
+  --accent-soft: var(--accent-rose);
+  --accent-cta: var(--accent-moss);
+  --accent-lime: var(--accent-moss);
+  --ink-plum: var(--ink-primary);
+  --border-plum: var(--accent-olive);
+  --remote-cursor-default: var(--accent-olive);
 
   color-scheme: light;
   background: var(--surface-canvas);
-  color: var(--ink-plum);
+  color: var(--ink-primary);
 }
 
 html,
@@ -25,12 +34,51 @@ body,
 #root {
   min-height: 100%;
   background: var(--surface-canvas);
-  color: var(--ink-plum);
+  color: var(--ink-primary);
 }
 
 button,
 input,
 textarea,
 select {
-  accent-color: var(--ink-plum);
+  accent-color: var(--accent-teal);
+}
+
+a {
+  color: var(--accent-teal);
+}
+
+.workspace-upload-button,
+.workspace-dropzone button,
+.copy-link-button,
+.login-submit {
+  background: var(--accent-moss);
+  color: var(--ink-primary);
+}
+
+.format-chip,
+.workspace-file-badge {
+  border-color: color-mix(in srgb, var(--accent-rose) 62%, var(--border-subtle));
+  background: var(--surface-rose);
+  color: var(--ink-primary);
+}
+
+.workspace-guest-badge {
+  background: var(--surface-mint);
+  color: var(--accent-teal);
+}
+
+.editor-toolbar button.is-active,
+.workspace-tree-item--folder.is-upload-target,
+.sheet-tabs button.is-active {
+  border-color: var(--accent-olive);
+  color: var(--accent-olive);
+}
+
+.editor-toolbar button.is-active {
+  background: color-mix(in srgb, var(--accent-rose) 34%, var(--surface-canvas));
+}
+
+:where(button, input, textarea, select, a):focus-visible {
+  outline-color: var(--focus-ring);
 }

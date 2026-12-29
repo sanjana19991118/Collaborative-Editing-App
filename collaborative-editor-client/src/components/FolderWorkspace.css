@@ -164,9 +164,9 @@
 }
 
 .workspace-error {
-  border: 1px solid color-mix(in srgb, #a34037 45%, var(--border-subtle));
-  background: color-mix(in srgb, #a34037 10%, var(--surface-canvas));
-  color: #a34037;
+  border: 1px solid color-mix(in srgb, var(--accent-berry) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--accent-berry) 10%, var(--surface-canvas));
+  color: var(--accent-berry);
 }
 
 .workspace-dropzone {
@@ -352,7 +352,7 @@
 }
 
 .workspace-files__heading > div > span {
-  color: #9795a0;
+  color: var(--text-muted);
   font-size: 11px;
 }
 
@@ -415,14 +415,14 @@
 
 .workspace-tree-item--folder.is-upload-target {
   background: color-mix(in srgb, var(--accent-soft) 35%, var(--bg-canvas));
-  color: var(--ink-primary);
-  box-shadow: inset 2px 0 var(--accent-soft);
+  color: var(--accent-olive);
+  box-shadow: inset 2px 0 var(--accent-olive);
 }
 
 .workspace-chevron {
   display: inline-block;
   width: 10px;
-  color: #9895a1;
+  color: var(--accent-teal);
   font-size: 17px;
   line-height: 1;
   transform: rotate(0);
@@ -434,7 +434,7 @@
 }
 
 .workspace-folder-icon {
-  color: #987bd9;
+  color: var(--accent-teal);
   font-size: 13px;
 }
 
@@ -447,7 +447,7 @@
 
 .workspace-item-count,
 .workspace-file-size {
-  color: #a09eaa;
+  color: var(--text-muted);
   font-size: 10px;
 }
 
@@ -457,13 +457,13 @@
 }
 
 .workspace-file-icon {
-  color: #8b8994;
+  color: var(--accent-teal);
   font-size: 13px;
 }
 
 .file-type-docx { color: var(--ink-primary); }
-.file-type-xlsx { color: #657d22; }
-.file-type-pptx { color: #8a587c; }
+.file-type-xlsx { color: var(--accent-olive); }
+.file-type-pptx { color: var(--accent-rose); }
 .file-type-md,
 .file-type-txt { color: var(--ink-primary); }
 
@@ -488,7 +488,7 @@
 
 .workspace-open-icon {
   width: 14px;
-  color: #aaa8b2;
+  color: var(--accent-teal);
   opacity: 0;
   text-align: right;
 }
@@ -503,18 +503,18 @@
   align-content: center;
   justify-items: center;
   gap: 6px;
-  color: #888692;
+  color: var(--text-muted);
   font-size: 12px;
 }
 
 .workspace-empty strong {
-  color: #52505e;
+  color: var(--ink-primary);
   font-size: 13px;
 }
 
 .workspace-footer {
   padding: 18px 2px;
-  color: #a09eaa;
+  color: var(--text-muted);
   font-size: 11px;
   text-align: center;
 }

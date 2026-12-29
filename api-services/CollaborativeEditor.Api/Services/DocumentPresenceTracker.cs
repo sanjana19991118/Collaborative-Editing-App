@@ -12,12 +12,12 @@ public sealed class DocumentPresenceTracker
 {
     private static readonly string[] DefaultColors =
     [
-        "#3E2F59",
-        "#DBB0CF",
-        "#C6ED58",
-        "#72577F",
-        "#A77D9F",
-        "#829B32"
+        "#D33243",
+        "#E07C8E",
+        "#A9BF53",
+        "#718804",
+        "#3B9890",
+        "#A0D8CD"
     ];
 
     private readonly ConcurrentDictionary<string, ConcurrentDictionary<string, DocumentCollaborator>> _documents = new();
