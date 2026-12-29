@@ -137,7 +137,7 @@
 }
 
 .connection-status--connected .connection-status__dot {
-  background: var(--accent-teal);
+  background: var(--teal);
 }
 
 .connection-status--disconnected .connection-status__dot {
@@ -145,7 +145,7 @@
 }
 
 .connection-status--reconnecting .connection-status__dot {
-  background: color-mix(in srgb, var(--accent-lime) 70%, var(--ink-plum));
+  background: var(--sunflower-gold);
   animation: status-pulse 1.2s ease-in-out infinite;
 }
 
@@ -156,17 +156,17 @@
 .connection-banner {
   margin: -11px 0 18px;
   padding: 9px 13px;
-  border: 1px solid color-mix(in srgb, var(--accent-soft) 72%, var(--border-subtle));
+  border: 1px solid color-mix(in srgb, var(--sunflower-gold) 72%, var(--border-subtle));
   border-radius: 8px;
-  background: color-mix(in srgb, var(--accent-soft) 18%, var(--bg-canvas));
+  background: var(--surface-gold);
   color: var(--ink-primary);
   font-size: 13px;
 }
 
 .connection-banner--disconnected {
-  border-color: color-mix(in srgb, var(--accent-berry) 45%, var(--border-subtle));
-  background: color-mix(in srgb, var(--accent-berry) 10%, var(--surface-canvas));
-  color: var(--accent-berry);
+  border-color: color-mix(in srgb, var(--raspberry-red) 45%, var(--border-subtle));
+  background: var(--surface-raspberry);
+  color: var(--raspberry-red);
 }
 
 .activity-toast {
@@ -205,7 +205,7 @@
   padding: 9px 13px;
   border-color: var(--accent-cta);
   background: var(--accent-cta);
-  color: var(--ink-primary);
+  color: var(--surface-card);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -219,9 +219,9 @@
 }
 
 .copy-link-button:hover {
-  border-color: var(--accent-soft);
-  background: color-mix(in srgb, var(--accent-soft) 20%, var(--accent-cta));
-  color: var(--ink-primary);
+  border-color: var(--vintage-berry);
+  background: var(--vintage-berry);
+  color: var(--surface-card);
 }
 
 .copy-link-button:focus-visible,
@@ -327,9 +327,9 @@
 }
 
 .editor-toolbar button.is-active {
-  border-color: var(--accent-olive);
-  background: color-mix(in srgb, var(--accent-rose) 42%, var(--bg-canvas));
-  color: var(--accent-olive);
+  border-color: var(--vintage-berry);
+  background: var(--surface-gold);
+  color: var(--ink-primary);
 }
 
 .editor-toolbar button:disabled {
@@ -503,8 +503,8 @@
 }
 
 .sheet-tabs button.is-active {
-  border-bottom-color: var(--accent-olive);
-  color: var(--accent-olive);
+  border-bottom-color: var(--vintage-berry);
+  color: var(--ink-primary);
   font-weight: 650;
 }
 
@@ -658,8 +658,8 @@
 }
 
 .slide-thumbnail.is-active {
-  border-color: var(--accent-olive);
-  background: color-mix(in srgb, var(--accent-mint) 34%, var(--bg-canvas));
+  border-color: var(--vintage-berry);
+  background: var(--surface-gold);
 }
 
 .slide-thumbnail__number {

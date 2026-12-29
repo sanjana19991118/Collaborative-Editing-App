@@ -126,7 +126,7 @@
   border: 0;
   border-radius: 7px;
   background: var(--accent-cta);
-  color: var(--ink-primary);
+  color: var(--surface-card);
   cursor: pointer;
   font: inherit;
   font-size: 13px;
@@ -136,7 +136,7 @@
 
 .workspace-upload-button:hover,
 .workspace-dropzone button:hover {
-  background: color-mix(in srgb, var(--accent-cta) 82%, var(--accent-soft));
+  background: var(--vintage-berry);
 }
 
 .workspace-upload-button > span {
@@ -285,12 +285,12 @@
   min-height: 34px;
   border: 1px solid var(--accent-cta);
   background: var(--accent-cta);
-  color: var(--ink-primary);
+  color: var(--surface-card);
   font-size: 12px;
 }
 
 .workspace-dropzone button:hover {
-  background: color-mix(in srgb, var(--accent-cta) 82%, var(--accent-soft));
+  background: var(--vintage-berry);
 }
 
 .workspace-progress {

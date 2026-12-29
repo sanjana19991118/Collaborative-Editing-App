@@ -1,28 +1,37 @@
 :root {
-  --surface-canvas: #FCFBF7;
-  --surface-card: color-mix(in srgb, #FCFBF7 92%, white);
-  --ink-primary: #252B14;
-  --accent-berry: #D33243;
-  --accent-rose: #E07C8E;
-  --accent-moss: #A9BF53;
-  --accent-olive: #718804;
-  --accent-teal: #3B9890;
-  --accent-mint: #A0D8CD;
-  --border-subtle: color-mix(in srgb, #718804 24%, #FCFBF7);
-  --text-muted: color-mix(in srgb, #252B14 62%, #FCFBF7);
-  --surface-rose: color-mix(in srgb, #E07C8E 18%, #FCFBF7);
-  --surface-mint: color-mix(in srgb, #A0D8CD 22%, #FCFBF7);
-  --focus-ring: color-mix(in srgb, #3B9890 42%, transparent);
-  --status-error: #D33243;
+  --sunflower-gold: #ffbc42ff;
+  --raspberry-red: #d81159ff;
+  --vintage-berry: #8f2d56ff;
+  --teal: #218380ff;
+  --frosted-blue: #73d2deff;
+
+  --surface-canvas: #f7fbfc;
+  --surface-card: #ffffff;
+  --ink-primary: #184e4c;
+  --border-subtle: #d5e6e9;
+  --text-muted: color-mix(in srgb, var(--ink-primary) 62%, var(--surface-canvas));
+  --surface-frosted: color-mix(in srgb, var(--frosted-blue) 20%, var(--surface-canvas));
+  --surface-gold: color-mix(in srgb, var(--sunflower-gold) 32%, var(--surface-canvas));
+  --surface-raspberry: color-mix(in srgb, var(--raspberry-red) 12%, var(--surface-canvas));
+  --focus-ring: color-mix(in srgb, var(--teal) 42%, transparent);
+  --status-error: var(--raspberry-red);
 
   --bg-canvas: var(--surface-canvas);
-  --accent-blush: var(--accent-rose);
-  --accent-soft: var(--accent-rose);
-  --accent-cta: var(--accent-moss);
-  --accent-lime: var(--accent-moss);
+  --surface-rose: var(--surface-frosted);
+  --surface-mint: var(--surface-frosted);
+  --accent-blush: var(--vintage-berry);
+  --accent-soft: var(--frosted-blue);
+  --accent-cta: var(--teal);
+  --accent-lime: var(--sunflower-gold);
+  --accent-berry: var(--raspberry-red);
+  --accent-rose: var(--frosted-blue);
+  --accent-moss: var(--teal);
+  --accent-olive: var(--vintage-berry);
+  --accent-teal: var(--teal);
+  --accent-mint: var(--frosted-blue);
   --ink-plum: var(--ink-primary);
-  --border-plum: var(--accent-olive);
-  --remote-cursor-default: var(--accent-olive);
+  --border-plum: var(--vintage-berry);
+  --remote-cursor-default: var(--ink-primary);
 
   color-scheme: light;
   background: var(--surface-canvas);
@@ -41,42 +50,47 @@ button,
 input,
 textarea,
 select {
-  accent-color: var(--accent-teal);
+  accent-color: var(--teal);
 }
 
 a {
-  color: var(--accent-teal);
+  color: var(--teal);
 }
 
 .workspace-upload-button,
 .workspace-dropzone button,
 .copy-link-button,
 .login-submit {
-  background: var(--accent-moss);
-  color: var(--ink-primary);
+  background: var(--teal);
+  color: var(--surface-card);
+}
+
+.workspace-upload-button:hover,
+.workspace-dropzone button:hover,
+.copy-link-button:hover,
+.login-submit:hover:not(:disabled) {
+  background: var(--vintage-berry);
+  color: var(--surface-card);
 }
 
 .format-chip,
 .workspace-file-badge {
-  border-color: color-mix(in srgb, var(--accent-rose) 62%, var(--border-subtle));
-  background: var(--surface-rose);
+  border-color: color-mix(in srgb, var(--frosted-blue) 62%, var(--border-subtle));
+  background: var(--surface-frosted);
   color: var(--ink-primary);
 }
 
 .workspace-guest-badge {
-  background: var(--surface-mint);
-  color: var(--accent-teal);
+  background: var(--surface-frosted);
+  color: var(--teal);
 }
 
 .editor-toolbar button.is-active,
 .workspace-tree-item--folder.is-upload-target,
 .sheet-tabs button.is-active {
-  border-color: var(--accent-olive);
-  color: var(--accent-olive);
-}
-
-.editor-toolbar button.is-active {
-  background: color-mix(in srgb, var(--accent-rose) 34%, var(--surface-canvas));
+  border-color: var(--vintage-berry);
+  background: var(--surface-gold);
+  color: var(--ink-primary);
 }
 
 :where(button, input, textarea, select, a):focus-visible {

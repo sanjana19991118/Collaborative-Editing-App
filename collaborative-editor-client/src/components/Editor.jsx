@@ -30,7 +30,7 @@ const identityNames = [
   'Alex', 'Avery', 'Casey', 'Jordan', 'Morgan', 'Riley', 'Sam', 'Taylor',
 ];
 const identityColors = [
-  '#D33243', '#E07C8E', '#A9BF53', '#718804', '#3B9890', '#A0D8CD',
+  '#FFBC42', '#D81159', '#8F2D56', '#218380', '#73D2DE',
 ];
 const remoteCursorPluginKey = new PluginKey('remoteCursors');
 
@@ -38,12 +38,12 @@ function getCursorLabelColor(color) {
   const normalized = color.replace('#', '');
   const channels = normalized.match(/.{2}/g)?.map(channel => Number.parseInt(channel, 16) / 255);
   if (!channels || channels.length !== 3 || channels.some(channel => Number.isNaN(channel))) {
-    return '#FCFBF7';
+    return '#f7fbfc';
   }
   const luminance = channels
     .map(channel => channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
     .reduce((total, channel, index) => total + channel * [0.2126, 0.7152, 0.0722][index], 0);
-  return luminance > 0.42 ? '#252B14' : '#FCFBF7';
+  return luminance > 0.42 ? '#184e4c' : '#f7fbfc';
 }
 
 function bytesToBase64(bytes) {
@@ -100,7 +100,7 @@ function getRemoteDecorations(doc, awareness) {
     if (!Number.isInteger(anchor) || !Number.isInteger(head)) return;
     if (anchor < 0 || head < 0 || anchor > doc.content.size || head > doc.content.size) return;
 
-    const color = /^#[\da-f]{6}$/i.test(state.user.color) ? state.user.color : '#718804';
+    const color = /^#[\da-f]{6}$/i.test(state.user.color) ? state.user.color : '#184e4c';
     const from = Math.min(anchor, head);
     const to = Math.max(anchor, head);
     if (from !== to) {
@@ -767,7 +767,7 @@ export default function Editor({
             title="Highlight (Ctrl+Shift+H)"
             aria-label="Highlight"
             disabled={!editor}
-            onClick={() => editor?.chain().focus().toggleHighlight({ color: '#A0D8CD' }).run()}
+            onClick={() => editor?.chain().focus().toggleHighlight({ color: '#ffbc42' }).run()}
           >
             <span className="toolbar-highlight-icon">H</span>
           </button>

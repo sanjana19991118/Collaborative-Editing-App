@@ -391,3 +391,11 @@ C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-2\Coll
 C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-2\CollaborativeEditor.Api.runtimeconfig.json
 C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-2\CollaborativeEditor.Api.dll
 C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-2\CollaborativeEditor.Api.pdb
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\appsettings.Development.json
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\appsettings.json
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\CollaborativeEditor.Api.staticwebassets.endpoints.json
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\CollaborativeEditor.Api.exe
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\CollaborativeEditor.Api.deps.json
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\CollaborativeEditor.Api.runtimeconfig.json
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\CollaborativeEditor.Api.dll
+C:\Users\SANJANA\AppData\Local\Temp\CollaborativeEditor.Api-palette-build-6\CollaborativeEditor.Api.pdb

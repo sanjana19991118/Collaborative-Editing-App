@@ -203,8 +203,8 @@
   margin-top: 3px;
   border: 0;
   border-radius: 7px;
-  background: var(--accent-lime);
-  color: var(--ink-primary);
+  background: var(--teal);
+  color: var(--surface-card);
   cursor: pointer;
   font: inherit;
   font-size: 14px;
@@ -212,7 +212,7 @@
 }
 
 .login-submit:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--accent-lime) 82%, var(--accent-blush));
+  background: var(--vintage-berry);
 }
 
 .login-submit:disabled {
