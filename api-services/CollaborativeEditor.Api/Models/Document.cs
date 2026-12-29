@@ -10,6 +10,7 @@ public class Document
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-    public ICollection<DocumentAccess> DocumentAccesses { get; set; }
-    public ICollection<DocumentVersion> DocumentVersions { get; set; }
+    public ICollection<DocumentAccess> DocumentAccesses { get; set; } = new List<DocumentAccess>();
+    public ICollection<DocumentVersion> DocumentVersions { get; set; } = new List<DocumentVersion>();
+    public ICollection<UploadedFile> UploadedFiles { get; set; } = new List<UploadedFile>();
 }

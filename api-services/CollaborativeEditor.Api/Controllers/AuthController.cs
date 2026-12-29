@@ -1,17 +1,18 @@
+using System.ComponentModel.DataAnnotations;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using CollaborativeEditor.Api.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace CollaborativeEditor.Api.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/auth")]
 [ApiController]
-public class AuthController : ControllerBase
+public sealed class AuthController : ControllerBase
 {
     private readonly AppDbContext _context;
     private readonly IConfiguration _configuration;
@@ -24,84 +25,119 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("register")]
-    public async Task<IActionResult> Register([FromBody] RegisterDto dto)
+    public async Task<IActionResult> Register(RegisterRequest request, CancellationToken cancellationToken)
     {
-        if (await _context.Users.AnyAsync(u => u.Email == dto.Email))
+        var name = string.IsNullOrWhiteSpace(request.Name) ? request.Username : request.Name;
+        if (string.IsNullOrWhiteSpace(name))
         {
-            return BadRequest(new { message = "Email is already in use." });
+            return BadRequest(new { message = "Name is required." });
+        }
+
+        var email = request.Email.Trim();
+        var normalizedEmail = email.ToUpperInvariant();
+        if (await _context.Users.AnyAsync(
+                user => user.Email.ToUpper() == normalizedEmail,
+                cancellationToken))
+        {
+            return Conflict(new { message = "Email is already in use." });
         }
 
         var user = new User
         {
-            Username = dto.Username,
-            Email = dto.Email
+            Username = name.Trim(),
+            Email = email
         };
-
-        user.PasswordHash = _passwordHasher.HashPassword(user, dto.Password);
+        user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
 
         _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+        await _context.SaveChangesAsync(cancellationToken);
 
-        return Ok(new { message = "User registered successfully!" });
+        return Ok(CreateAuthResponse(user));
     }
 
     [HttpPost("login")]
-    public async Task<IActionResult> Login([FromBody] LoginDto dto)
+    public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == dto.Email);
-        if (user == null)
+        var normalizedEmail = request.Email.Trim().ToUpperInvariant();
+        var user = await _context.Users.FirstOrDefaultAsync(
+            candidate => candidate.Email.ToUpper() == normalizedEmail,
+            cancellationToken);
+        if (user is null)
         {
             return Unauthorized(new { message = "Invalid email or password." });
         }
 
-        var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, dto.Password);
+        var result = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
         if (result == PasswordVerificationResult.Failed)
         {
             return Unauthorized(new { message = "Invalid email or password." });
         }
 
-        var token = GenerateJwtToken(user);
-        return Ok(new { token, username = user.Username, userId = user.Id });
+        if (result == PasswordVerificationResult.SuccessRehashNeeded)
+        {
+            user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        return Ok(CreateAuthResponse(user));
     }
 
-    private string GenerateJwtToken(User user)
+    private object CreateAuthResponse(User user)
     {
         var jwtSettings = _configuration.GetSection("Jwt");
-        var key = Encoding.UTF8.GetBytes(jwtSettings["Key"]!);
+        var secret = jwtSettings["Key"]
+            ?? throw new InvalidOperationException("Jwt:Key is missing.");
+        var issuer = jwtSettings["Issuer"]
+            ?? throw new InvalidOperationException("Jwt:Issuer is missing.");
+        var audience = jwtSettings["Audience"]
+            ?? throw new InvalidOperationException("Jwt:Audience is missing.");
 
         var claims = new[]
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.Id.ToString()),
             new Claim(JwtRegisteredClaimNames.Email, user.Email),
-            new Claim(ClaimTypes.Name, user.Username)
+            new Claim(JwtRegisteredClaimNames.Name, user.Username)
         };
+        var credentials = new SigningCredentials(
+            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
+            SecurityAlgorithms.HmacSha256);
+        var token = new JwtSecurityToken(
+            issuer,
+            audience,
+            claims,
+            expires: DateTime.UtcNow.AddDays(7),
+            signingCredentials: credentials);
 
-        var tokenDescriptor = new SecurityTokenDescriptor
+        return new
         {
-            Subject = new ClaimsIdentity(claims),
-            Expires = DateTime.UtcNow.AddDays(7),
-            Issuer = jwtSettings["Issuer"],
-            Audience = jwtSettings["Audience"],
-            SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(key),
-                SecurityAlgorithms.HmacSha256Signature)
+            token = new JwtSecurityTokenHandler().WriteToken(token),
+            name = user.Username,
+            email = user.Email,
+            userId = user.Id
         };
-
-        var tokenHandler = new JwtSecurityTokenHandler();
-        var token = tokenHandler.CreateToken(tokenDescriptor);
-        return tokenHandler.WriteToken(token);
     }
 }
 
-public class RegisterDto
+public sealed class RegisterRequest
 {
-    public string Username { get; set; } = string.Empty;
+    [StringLength(100)]
+    public string? Name { get; set; }
+
+    [StringLength(100)]
+    public string? Username { get; set; }
+
+    [Required, EmailAddress, StringLength(254)]
     public string Email { get; set; } = string.Empty;
+
+    [Required, StringLength(256, MinimumLength = 8)]
     public string Password { get; set; } = string.Empty;
 }
 
-public class LoginDto
+public sealed class LoginRequest
 {
+    [Required, EmailAddress, StringLength(254)]
     public string Email { get; set; } = string.Empty;
+
+    [Required, StringLength(256, MinimumLength = 1)]
     public string Password { get; set; } = string.Empty;
 }

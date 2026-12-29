@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 using CollaborativeEditor.Api.Services;
 using Microsoft.AspNetCore.SignalR;
 
@@ -20,6 +22,12 @@ namespace CollaborativeEditor.Api.Hubs
         {
             if (string.IsNullOrWhiteSpace(documentId))
                 throw new HubException("Document ID is required.");
+
+            displayName = string.IsNullOrWhiteSpace(displayName)
+                ? Context.User?.FindFirst(JwtRegisteredClaimNames.Name)?.Value
+                    ?? Context.User?.FindFirst(ClaimTypes.Name)?.Value
+                    ?? Context.User?.Identity?.Name
+                : displayName;
 
             var previousDocumentId = _presenceTracker.GetDocumentIdForConnection(Context.ConnectionId);
             if (previousDocumentId is not null && previousDocumentId != documentId)

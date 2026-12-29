@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("CollaborativeEditor.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+60fc0eb660ce4cafc0836fd4953276950951779b")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+346054c71bf224639f0258906de5fcb63318b06e")]
 [assembly: System.Reflection.AssemblyProductAttribute("CollaborativeEditor.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("CollaborativeEditor.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

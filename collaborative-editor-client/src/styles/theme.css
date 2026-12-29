@@ -1,0 +1,36 @@
+:root {
+  --surface-canvas: #FCFBFB;
+  --surface-card: #FCFBFB;
+  --accent-blush: #DBB0CF;
+  --accent-lime: #C6ED58;
+  --ink-plum: #3E2F59;
+  --border-plum: #3E2F59;
+  --border-subtle: #E6DCE6;
+  --bg-canvas: var(--surface-canvas);
+  --accent-soft: var(--accent-blush);
+  --accent-cta: var(--accent-lime);
+  --ink-primary: var(--ink-plum);
+  --accent-soft: color-mix(in srgb, var(--accent-blush) 28%, var(--surface-canvas));
+  --accent-hover: color-mix(in srgb, var(--accent-lime) 82%, var(--accent-blush));
+  --focus-ring: color-mix(in srgb, var(--accent-blush) 58%, transparent);
+  --remote-cursor-default: var(--ink-plum);
+
+  color-scheme: light;
+  background: var(--surface-canvas);
+  color: var(--ink-plum);
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--surface-canvas);
+  color: var(--ink-plum);
+}
+
+button,
+input,
+textarea,
+select {
+  accent-color: var(--ink-plum);
+}

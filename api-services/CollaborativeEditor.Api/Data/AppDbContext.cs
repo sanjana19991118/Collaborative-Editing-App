@@ -10,6 +10,7 @@ public class AppDbContext : DbContext
     public DbSet<Document> Documents { get; set; }
     public DbSet<DocumentAccess> DocumentAccesses { get; set; }
     public DbSet<DocumentVersion> DocumentVersions { get; set; }
+    public DbSet<UploadedFile> UploadedFiles { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,5 +28,21 @@ public class AppDbContext : DbContext
             .HasOne(da => da.User)
             .WithMany(u => u.DocumentAccesses)
             .HasForeignKey(da => da.UserId);
+
+        modelBuilder.Entity<UploadedFile>()
+            .HasOne(file => file.Owner)
+            .WithMany()
+            .HasForeignKey(file => file.OwnerId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<UploadedFile>()
+            .HasOne(file => file.Document)
+            .WithMany(document => document.UploadedFiles)
+            .HasForeignKey(file => file.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<UploadedFile>()
+            .HasIndex(file => new { file.DocumentId, file.RelativePath })
+            .IsUnique();
     }
 }

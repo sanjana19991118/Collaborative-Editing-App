@@ -1,53 +1,51 @@
-import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, useNavigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Navigate, Route, Routes, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthContext';
+import useAuth from './auth/useAuth';
 import Editor from './components/Editor';
+import FolderWorkspace from './components/FolderWorkspace';
+import LoginView from './components/LoginView';
 
-// 1. Home / Document Selector Page
-function Home() {
-  const [docId, setDocId] = useState('');
-  const navigate = useNavigate();
+function DocumentRoute() {
+  const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const { auth } = useAuth();
+  const location = useLocation();
 
-  const handleJoin = (e) => {
-    e.preventDefault();
-    if (docId.trim()) {
-      navigate(`/document/${docId}`);
-    }
-  };
+  if (!auth) {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  }
 
   return (
-    <div style={{ textAlign: 'center', marginTop: '100px', fontFamily: 'sans-serif' }}>
-      <h1>Collaborative Editor</h1>
-      <p>Enter a Document ID to start editing with others in real-time:</p>
-      <form onSubmit={handleJoin} style={{ marginTop: '20px' }}>
-        <input
-          type="text"
-          placeholder="e.g., 1, project-proposal, etc."
-          value={docId}
-          onChange={(e) => setDocId(e.target.value)}
-          style={{ padding: '10px', width: '250px', marginRight: '10px', fontSize: '16px' }}
-        />
-        <button type="submit" style={{ padding: '10px 20px', fontSize: '16px', cursor: 'pointer' }}>
-          Open Document
-        </button>
-      </form>
-    </div>
+    <Editor
+      documentId={id}
+      fileId={searchParams.get('fileId') || ''}
+      extension={searchParams.get('extension') || ''}
+      fileName={searchParams.get('fileName') || ''}
+      initialFile={location.state?.file || null}
+    />
   );
 }
 
-// 2. Workspace Wrapper to extract URL parameter
-function DocumentWorkspace() {
-  const { id } = useParams();
-  return <Editor documentId={id} />;
+function AppRoutes() {
+  const { auth } = useAuth();
+
+  return (
+    <Routes>
+      <Route path="/" element={<Navigate to={auth ? '/workspace' : '/login'} replace />} />
+      <Route path="/login" element={auth ? <Navigate to="/workspace" replace /> : <LoginView />} />
+      <Route path="/workspace" element={auth ? <FolderWorkspace /> : <Navigate to="/login" replace />} />
+      <Route path="/document/:id" element={<DocumentRoute />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
 }
 
-// 3. Main Router Setup
 export default function App() {
   return (
-    <Router>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/document/:id" element={<DocumentWorkspace />} />
-      </Routes>
-    </Router>
+    <AuthProvider>
+      <Router>
+        <AppRoutes />
+      </Router>
+    </AuthProvider>
   );
 }
