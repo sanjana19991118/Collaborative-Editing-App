@@ -56,6 +56,12 @@ builder.Services.AddSignalR(options =>
     options.MaximumReceiveMessageSize = 1024 * 1024; // 1 MB for Yjs updates
 });
 builder.Services.AddSingleton<DocumentPresenceTracker>();
+builder.Services.AddScoped<DocumentAuthorizationService>();
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Email:SmtpHost"])
+    && !string.IsNullOrWhiteSpace(builder.Configuration["Email:FromAddress"]))
+    builder.Services.AddTransient<IEmailSender, ConfiguredSmtpEmailSender>();
+else
+    builder.Services.AddSingleton<IEmailSender, LoggingEmailSender>();
 
 builder.Services.AddCors(options =>
 {
@@ -71,6 +77,13 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    dbContext.Database.Migrate();
+}
 
 if (app.Environment.IsDevelopment())
 {

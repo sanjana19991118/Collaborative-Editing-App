@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
     public DbSet<User> Users { get; set; }
     public DbSet<Document> Documents { get; set; }
     public DbSet<DocumentAccess> DocumentAccesses { get; set; }
+    public DbSet<DocumentShare> DocumentShares { get; set; }
     public DbSet<DocumentVersion> DocumentVersions { get; set; }
     public DbSet<UploadedFile> UploadedFiles { get; set; }
 
@@ -44,5 +45,15 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<UploadedFile>()
             .HasIndex(file => new { file.DocumentId, file.RelativePath })
             .IsUnique();
+
+        modelBuilder.Entity<DocumentShare>().Property(share => share.Role).HasConversion<string>();
+        modelBuilder.Entity<DocumentShare>().HasIndex(share => new { share.DocumentId, share.InvitedEmail }).IsUnique();
+        modelBuilder.Entity<DocumentShare>().HasOne(share => share.Document)
+            .WithMany(document => document.DocumentShares).HasForeignKey(share => share.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<DocumentShare>().HasOne(share => share.InvitedUser)
+            .WithMany().HasForeignKey(share => share.InvitedUserId).OnDelete(DeleteBehavior.SetNull);
+        modelBuilder.Entity<DocumentShare>().HasOne(share => share.InvitedByUser)
+            .WithMany().HasForeignKey(share => share.InvitedByUserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

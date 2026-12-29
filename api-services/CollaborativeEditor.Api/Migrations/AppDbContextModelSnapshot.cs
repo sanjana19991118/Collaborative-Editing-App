@@ -69,6 +69,49 @@ namespace CollaborativeEditor.Api.Migrations
                     b.ToTable("DocumentAccesses");
                 });
 
+            modelBuilder.Entity("DocumentShare", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DocumentId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("InvitedByUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("InvitedEmail")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("InvitedUserId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("InvitedUserId");
+
+                    b.HasIndex("DocumentId", "InvitedEmail")
+                        .IsUnique();
+
+                    b.ToTable("DocumentShares");
+                });
+
             modelBuilder.Entity("DocumentVersion", b =>
                 {
                     b.Property<int>("Id")
@@ -200,6 +243,32 @@ namespace CollaborativeEditor.Api.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("DocumentShare", b =>
+                {
+                    b.HasOne("Document", "Document")
+                        .WithMany("DocumentShares")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("User", "InvitedByUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("User", "InvitedUser")
+                        .WithMany()
+                        .HasForeignKey("InvitedUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Document");
+
+                    b.Navigation("InvitedByUser");
+
+                    b.Navigation("InvitedUser");
+                });
+
             modelBuilder.Entity("DocumentVersion", b =>
                 {
                     b.HasOne("Document", "Document")
@@ -233,6 +302,8 @@ namespace CollaborativeEditor.Api.Migrations
             modelBuilder.Entity("Document", b =>
                 {
                     b.Navigation("DocumentAccesses");
+
+                    b.Navigation("DocumentShares");
 
                     b.Navigation("DocumentVersions");
 

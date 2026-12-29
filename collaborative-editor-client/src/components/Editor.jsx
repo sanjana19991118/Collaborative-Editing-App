@@ -1,8 +1,8 @@
 import { Extension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import * as Y from 'yjs';
@@ -214,8 +214,15 @@ export default function Editor({
   fileId = '',
   initialFile = null,
 }) {
-  const { accessTokenFactory, apiFetch, name: accountName } = useAuth();
+  const { accessTokenFactory, apiFetch, name: accountName, token: authToken } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [promotedDocument, setPromotedDocument] = useState(null);
+  const [isPromotingGuest, setIsPromotingGuest] = useState(false);
+  const activeDocumentId = promotedDocument?.sourceId === String(documentId)
+    ? promotedDocument.documentId
+    : documentId;
+  const isGuestDocument = String(activeDocumentId).startsWith('guest-');
   const viewMode = ['.xlsx', '.csv'].includes(extension.toLowerCase())
     ? 'sheet'
     : extension.toLowerCase() === '.pptx' ? 'slides' : 'doc';
@@ -224,6 +231,18 @@ export default function Editor({
     state: 'connecting',
   }));
   const [copyState, setCopyState] = useState('idle');
+  const [documentRole, setDocumentRole] = useState('Editor');
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareLoading, setShareLoading] = useState(false);
+  const [shareBusy, setShareBusy] = useState(false);
+  const [shareError, setShareError] = useState('');
+  const [shareSuccess, setShareSuccess] = useState('');
+  const [sharePeople, setSharePeople] = useState([]);
+  const [canManageShares, setCanManageShares] = useState(false);
+  const [shareAccessChecked, setShareAccessChecked] = useState(false);
+  const [shareRecipients, setShareRecipients] = useState('');
+  const [shareRole, setShareRole] = useState('Editor');
+  const [shareMessage, setShareMessage] = useState('');
   const [activeSheet, setActiveSheet] = useState(0);
   const [sheetData, setSheetData] = useState({ sheets: [] });
   const [showSheetNotes, setShowSheetNotes] = useState(false);
@@ -231,7 +250,7 @@ export default function Editor({
   const [slideData, setSlideData] = useState([]);
   const [leaveError, setLeaveError] = useState('');
   const [isLeaving, setIsLeaving] = useState(false);
-  const connectionState = connectionStatus.documentId === documentId
+  const connectionState = String(connectionStatus.documentId) === String(activeDocumentId)
     ? connectionStatus.state
     : 'connecting';
 
@@ -245,8 +264,36 @@ export default function Editor({
   const sheetContent = useMemo(() => ydoc.getMap('spreadsheetContent'), [ydoc]);
   const leaveDocumentRef = useRef(null);
 
+  const refreshShares = useCallback(async (targetDocumentId = activeDocumentId) => {
+    setShareLoading(true);
+    setShareAccessChecked(false);
+    setShareError('');
+    try {
+      const response = await apiFetch(`/api/documents/${encodeURIComponent(targetDocumentId)}/shares`);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || `Unable to load sharing permissions (${response.status}).`);
+      setSharePeople(Array.isArray(result.people) ? result.people : []);
+      setCanManageShares(Boolean(result.canManage));
+      setShareAccessChecked(true);
+    } catch (error) {
+      setShareError(error.message || 'Unable to load sharing permissions.');
+    } finally {
+      setShareLoading(false);
+    }
+  }, [activeDocumentId, apiFetch]);
+
+  useEffect(() => {
+    if (!shareOpen) return undefined;
+    const handleEscape = event => {
+      if (event.key === 'Escape') setShareOpen(false);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [shareOpen]);
+
   // 2. Setup TipTap Editor with Yjs Collaboration extension
   const editor = useEditor({
+    editable: documentRole !== 'Viewer',
     extensions: [
       StarterKit.configure({ undoRedo: false, link: false, underline: false }),
       Underline,
@@ -263,6 +310,10 @@ export default function Editor({
       RemoteCursors.configure({ awareness }),
     ],
   });
+
+  useEffect(() => {
+    editor?.setEditable(documentRole !== 'Viewer');
+  }, [documentRole, editor]);
 
   useEffect(() => {
     if (!editor || !fileId) return undefined;
@@ -335,6 +386,11 @@ export default function Editor({
         } else if (extension.toLowerCase() === '.txt' || extension.toLowerCase() === '.md') {
           const text = new TextDecoder().decode(buffer);
           if (isActive && text) editor.commands.setContent(text.split(/\r?\n/).map(line => `<p>${escapeHtml(line) || '<br>'}</p>`).join(''));
+        } else if (extension.toLowerCase() === '.json') {
+          const snapshot = JSON.parse(new TextDecoder().decode(buffer));
+          if (isActive && snapshot.version === 1 && typeof snapshot.stateBase64 === 'string') {
+            Y.applyUpdate(ydoc, base64ToBytes(snapshot.stateBase64), 'import');
+          }
         }
       } catch (error) {
         if (isActive) {
@@ -348,7 +404,7 @@ export default function Editor({
     return () => {
       isActive = false;
     };
-  }, [apiFetch, editor, extension, fileId, fileName, initialFile, sheetContent, viewMode]);
+  }, [apiFetch, editor, extension, fileId, fileName, initialFile, sheetContent, viewMode, ydoc]);
 
   useEffect(() => {
     const handleSheetUpdate = (event) => {
@@ -387,14 +443,14 @@ export default function Editor({
 
   // 3. Connect to .NET SignalR Hub & Sync Yjs Updates
   useEffect(() => {
-    const docId = String(documentId);
+    const docId = String(activeDocumentId);
     const hubUrl = import.meta.env.VITE_SIGNALR_HUB_URL || 'http://localhost:5149/documentHub';
     const connection = new HubConnectionBuilder()
       .withUrl(hubUrl, { accessTokenFactory })
       .withAutomaticReconnect()
       .build();
 
-    const updateConnectionState = (state) => setConnectionStatus({ documentId, state });
+    const updateConnectionState = (state) => setConnectionStatus({ documentId: activeDocumentId, state });
     let isActive = true;
     let isJoined = false;
     let startPromise = null;
@@ -426,8 +482,9 @@ export default function Editor({
     const handleReconnected = () => {
       updateConnectionState('connected');
       connection.invoke('JoinDocument', docId, user.name, user.color)
-        .then(() => {
+        .then(role => {
           if (!isActive) return;
+          if (typeof role === 'string') setDocumentRole(role);
           isJoined = true;
           syncLocalAwareness();
           sendAwareness();
@@ -559,7 +616,10 @@ export default function Editor({
         if (!isActive) return;
         updateConnectionState('connected');
         console.log('Connected to SignalR Hub!');
-        return connection.invoke('JoinDocument', docId, user.name, user.color);
+        return connection.invoke('JoinDocument', docId, user.name, user.color)
+          .then(role => {
+            if (isActive && typeof role === 'string') setDocumentRole(role);
+          });
       })
       .then(() => {
         if (!isActive) return;
@@ -602,7 +662,7 @@ export default function Editor({
           }
         });
     };
-  }, [accessTokenFactory, awareness, documentId, user, ydoc]);
+  }, [accessTokenFactory, activeDocumentId, awareness, documentId, user, ydoc]);
 
   useEffect(() => () => awareness.destroy(), [awareness]);
 
@@ -617,6 +677,110 @@ export default function Editor({
     } catch (error) {
       console.error('Unable to copy document link: ', error);
       setCopyState('error');
+    }
+  };
+
+  const openShareDialog = () => {
+    setShareError('');
+    setShareSuccess('');
+    setSharePeople([]);
+    setCanManageShares(false);
+    setShareAccessChecked(false);
+    setShareOpen(true);
+    if (authToken && !isGuestDocument) refreshShares();
+  };
+
+  const saveGuestDocumentToWorkspace = async () => {
+    if (!authToken || !isGuestDocument || isPromotingGuest) return;
+    setIsPromotingGuest(true);
+    setShareError('');
+    setShareSuccess('');
+    try {
+      const response = await apiFetch('/api/documents/import-guest', {
+        method: 'POST',
+        body: JSON.stringify({
+          title: fileName || `Collaborative Document ${documentId}`,
+          stateBase64: bytesToBase64(Y.encodeStateAsUpdate(ydoc)),
+        }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || `Unable to save document (${response.status}).`);
+      setPromotedDocument({ sourceId: String(documentId), documentId: result.documentId });
+      navigate(
+        `/document/${encodeURIComponent(result.documentId)}?fileId=${encodeURIComponent(result.fileId)}&extension=${encodeURIComponent(result.extension)}&fileName=${encodeURIComponent(result.fileName)}`,
+        { replace: true },
+      );
+      setShareSuccess('Saved to your workspace. You can now invite people by email.');
+      await refreshShares(result.documentId);
+    } catch (error) {
+      setShareError(error.message || 'Unable to save this document to your workspace.');
+    } finally {
+      setIsPromotingGuest(false);
+    }
+  };
+
+  const sendShareInvites = async (event) => {
+    event.preventDefault();
+    if (shareAccessChecked && !canManageShares) {
+      setShareError('Only the document owner can invite people or change access.');
+      return;
+    }
+    const emails = [...new Set(shareRecipients.split(/[,;\n]+/)
+      .map(email => email.trim().toLowerCase()).filter(Boolean))];
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emails.length) {
+      setShareError('Enter at least one recipient email address.');
+      return;
+    }
+    const invalid = emails.find(email => !emailPattern.test(email));
+    if (invalid) {
+      setShareError(`Check the email address: ${invalid}`);
+      return;
+    }
+
+    setShareBusy(true);
+    setShareError('');
+    setShareSuccess('');
+    try {
+      const response = await apiFetch(`/api/documents/${encodeURIComponent(activeDocumentId)}/shares`, {
+        method: 'POST',
+        body: JSON.stringify({ emails, role: shareRole, personalMessage: shareMessage.trim() || null }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || `Unable to send invite (${response.status}).`);
+      setShareRecipients('');
+      setShareMessage('');
+      setShareSuccess('Access saved. Email delivery follows server configuration.');
+      await refreshShares();
+    } catch (error) {
+      setShareError(error.message || 'Unable to send invite.');
+    } finally {
+      setShareBusy(false);
+    }
+  };
+
+  const changeShareRole = async (person, nextRole) => {
+    if (!person.shareId || !canManageShares) return;
+    setShareBusy(true);
+    setShareError('');
+    setShareSuccess('');
+    try {
+      const response = await apiFetch(
+        `/api/documents/${encodeURIComponent(activeDocumentId)}/shares/${person.shareId}`,
+        nextRole === 'Remove'
+          ? { method: 'DELETE' }
+          : { method: 'POST', body: JSON.stringify({ emails: [person.email], role: nextRole }) },
+      );
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.message || `Unable to update access (${response.status}).`);
+      }
+      setShareSuccess(nextRole === 'Remove' ? 'Access removed.' : 'Access updated.');
+      await refreshShares();
+    } catch (error) {
+      setShareError(error.message || 'Unable to update access.');
+    } finally {
+      setShareBusy(false);
     }
   };
 
@@ -658,7 +822,7 @@ export default function Editor({
             {isLeaving ? 'Leaving…' : '← Back to Folder'}
           </button>
           <p className="editor-eyebrow">Shared workspace</p>
-          <h1>{fileName || `Collaborative Document: ${documentId}`}</h1>
+          <h1>{fileName || `Collaborative Document: ${activeDocumentId}`}</h1>
           {fileName && (
             <p className="editor-file-meta">
               <span>{extension || fileName.split('.').at(-1)}</span>
@@ -696,8 +860,119 @@ export default function Editor({
           <button className="copy-link-button" type="button" onClick={copyDocumentLink}>
             {copyState === 'copied' ? 'Copied!' : 'Copy Link'}
           </button>
+          <button className="share-button" type="button" onClick={openShareDialog}>Share</button>
         </div>
       </header>
+
+      {shareOpen && (
+        <div className="share-modal-backdrop" role="presentation" onMouseDown={event => {
+          if (event.target === event.currentTarget) setShareOpen(false);
+        }}>
+          <section className="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
+            <header className="share-modal__header">
+              <div>
+                <p className="share-modal__eyebrow">Document access</p>
+                <h2 id="share-modal-title">Share this document</h2>
+              </div>
+              <button className="share-modal__close" type="button" aria-label="Close share dialog" onClick={() => setShareOpen(false)}>×</button>
+            </header>
+
+            {!authToken ? (
+              <div className="share-guest-prompt">
+                <p>Sign in to invite people and manage document access.</p>
+                <button className="share-submit" type="button" onClick={() => navigate('/login', {
+                  state: { returnTo: `${location.pathname}${location.search}` },
+                })}>Sign in to share</button>
+              </div>
+            ) : (
+              <>
+                {isGuestDocument && (
+                  <div className="share-guest-prompt">
+                    <p>This guest document has not been saved to your account. Save it to your workspace before inviting people.</p>
+                    <button className="share-submit" type="button" disabled={isPromotingGuest} onClick={saveGuestDocumentToWorkspace}>
+                      {isPromotingGuest ? 'Saving…' : 'Save to workspace to share by email'}
+                    </button>
+                  </div>
+                )}
+                <form className="share-invite-form" onSubmit={sendShareInvites}>
+                  {shareAccessChecked && !canManageShares && (
+                    <p className="share-muted" role="status">
+                      You can view access, but only the document owner can invite people or change permissions.
+                    </p>
+                  )}
+                  {shareError && !shareAccessChecked && !isGuestDocument && (
+                    <button className="share-retry" type="button" onClick={() => refreshShares()}>
+                      Retry access check
+                    </button>
+                  )}
+                  <label className="share-field">
+                    <span>Invite people</span>
+                    <input
+                      type="text"
+                      autoFocus
+                      value={shareRecipients}
+                      onChange={event => setShareRecipients(event.target.value)}
+                      onKeyDown={event => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          setShareRecipients(current => `${current.trim().replace(/[,;]+$/, '')}, `);
+                        }
+                      }}
+                      placeholder="name@example.com, teammate@example.com"
+                      aria-label="Recipient email addresses"
+                      disabled={(shareAccessChecked && !canManageShares) || isGuestDocument || shareBusy}
+                    />
+                    <small>Enter one email, separate addresses with commas, or press Enter between them.</small>
+                  </label>
+                  <div className="share-form-row">
+                    <label className="share-field">
+                      <span>Permission</span>
+                      <select value={shareRole} onChange={event => setShareRole(event.target.value)} disabled={(shareAccessChecked && !canManageShares) || isGuestDocument || shareBusy}>
+                        <option value="Editor">Can edit</option>
+                        <option value="Viewer">Can view</option>
+                      </select>
+                    </label>
+                    <button className="share-submit" type="submit" disabled={(shareAccessChecked && !canManageShares) || isGuestDocument || shareBusy}>
+                      {shareBusy ? 'Sending…' : 'Send invite'}
+                    </button>
+                  </div>
+                  <label className="share-field">
+                    <span>Personal message <em>(optional)</em></span>
+                    <textarea rows="2" value={shareMessage} onChange={event => setShareMessage(event.target.value)} placeholder="Add a note to your invitation" disabled={(shareAccessChecked && !canManageShares) || isGuestDocument || shareBusy} />
+                  </label>
+                </form>
+                <div className="share-people">
+                  <h3>People with access</h3>
+                  {shareLoading ? <p className="share-muted">Loading access list…</p>
+                    : isGuestDocument ? <p className="share-muted">Save this document to your workspace to manage access.</p>
+                      : sharePeople.length ? (
+                        <ul>
+                          {sharePeople.map(person => (
+                            <li key={person.isOwner ? 'owner' : person.shareId}>
+                              <span className="share-person-avatar" aria-hidden="true">{getInitials(person.displayName || person.email || 'User')}</span>
+                              <span className="share-person-detail">
+                                <strong>{person.displayName || person.email}</strong>
+                                <small>{person.email}{!person.isOwner && !person.acceptedAt ? ' · Invited' : ''}</small>
+                              </span>
+                              {person.isOwner ? <span className="share-owner-badge">Owner</span> : (
+                                <select className="share-person-role" aria-label={`Access for ${person.email}`} value={person.role} disabled={!canManageShares || shareBusy} onChange={event => changeShareRole(person, event.target.value)}>
+                                  <option value="Editor">Can edit</option>
+                                  <option value="Viewer">Can view</option>
+                                  {canManageShares && <option value="Remove">Remove</option>}
+                                </select>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      ) : !shareError && <p className="share-muted">No people with access yet.</p>}
+                </div>
+              </>
+            )}
+            {shareError && <p className="share-feedback share-feedback--error" role="alert">{shareError}</p>}
+            {shareSuccess && <p className="share-feedback share-feedback--success" role="status">{shareSuccess}</p>}
+          </section>
+        </div>
+      )}
 
       {(connectionState === 'reconnecting' || connectionState === 'disconnected') && (
         <div className={`connection-banner connection-banner--${connectionState}`} role="status">

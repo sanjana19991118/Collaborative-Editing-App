@@ -11,6 +11,7 @@ public class Document
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     public ICollection<DocumentAccess> DocumentAccesses { get; set; } = new List<DocumentAccess>();
+    public ICollection<DocumentShare> DocumentShares { get; set; } = new List<DocumentShare>();
     public ICollection<DocumentVersion> DocumentVersions { get; set; } = new List<DocumentVersion>();
     public ICollection<UploadedFile> UploadedFiles { get; set; } = new List<UploadedFile>();
 }

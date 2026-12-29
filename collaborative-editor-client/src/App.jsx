@@ -12,7 +12,8 @@ function DocumentRoute() {
   const location = useLocation();
 
   if (!auth) {
-    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+    const returnTo = location.pathname + location.search;
+    return <Navigate to="/login" replace state={{ from: returnTo, returnTo }} />;
   }
 
   return (
@@ -26,13 +27,20 @@ function DocumentRoute() {
   );
 }
 
+function LoginRoute() {
+  const { auth } = useAuth();
+  const location = useLocation();
+  if (!auth?.token) return <LoginView />;
+  return <Navigate to={location.state?.returnTo || location.state?.from || '/workspace'} replace />;
+}
+
 function AppRoutes() {
   const { auth } = useAuth();
 
   return (
     <Routes>
       <Route path="/" element={<Navigate to={auth ? '/workspace' : '/login'} replace />} />
-      <Route path="/login" element={auth ? <Navigate to="/workspace" replace /> : <LoginView />} />
+      <Route path="/login" element={<LoginRoute />} />
       <Route path="/workspace" element={auth ? <FolderWorkspace /> : <Navigate to="/login" replace />} />
       <Route path="/document/:id" element={<DocumentRoute />} />
       <Route path="*" element={<Navigate to="/" replace />} />

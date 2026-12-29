@@ -11,18 +11,21 @@ namespace CollaborativeEditor.Api.Hubs
     public class DocumentHub : Hub
     {
         private readonly DocumentPresenceTracker _presenceTracker;
+        private readonly DocumentAuthorizationService _authorization;
 
-        public DocumentHub(DocumentPresenceTracker presenceTracker)
+        public DocumentHub(DocumentPresenceTracker presenceTracker, DocumentAuthorizationService authorization)
         {
             _presenceTracker = presenceTracker;
+            _authorization = authorization;
         }
 
         // Called when a user opens a document
-        public async Task JoinDocument(string documentId, string? displayName = null, string? color = null)
+        public async Task<string> JoinDocument(string documentId, string? displayName = null, string? color = null)
         {
             if (string.IsNullOrWhiteSpace(documentId))
                 throw new HubException("Document ID is required.");
 
+            var access = await AuthorizeDocumentAsync(documentId, requireEdit: false);
             displayName = string.IsNullOrWhiteSpace(displayName)
                 ? Context.User?.FindFirst(JwtRegisteredClaimNames.Name)?.Value
                     ?? Context.User?.FindFirst(ClaimTypes.Name)?.Value
@@ -53,6 +56,7 @@ namespace CollaborativeEditor.Api.Hubs
             }
 
             await Clients.Group(documentId).SendAsync("PresenceUpdated", users);
+            return access.ToString();
         }
 
         // Called when a user closes/leaves a document
@@ -81,6 +85,9 @@ namespace CollaborativeEditor.Api.Hubs
             if (string.IsNullOrWhiteSpace(documentId) || string.IsNullOrWhiteSpace(patchBase64))
                 return;
 
+            await AuthorizeDocumentAsync(documentId, requireEdit: true);
+            EnsureJoinedTo(documentId);
+
             try
             {
                 _ = Convert.FromBase64String(patchBase64);
@@ -97,6 +104,9 @@ namespace CollaborativeEditor.Api.Hubs
         {
             if (string.IsNullOrWhiteSpace(documentId) || string.IsNullOrWhiteSpace(awarenessBase64))
                 throw new HubException("Document ID and awareness data are required.");
+
+            await AuthorizeDocumentAsync(documentId, requireEdit: false);
+            EnsureJoinedTo(documentId);
 
             try
             {
@@ -128,6 +138,27 @@ namespace CollaborativeEditor.Api.Hubs
             {
                 await base.OnDisconnectedAsync(exception);
             }
+        }
+
+        private async Task<DocumentAccessLevel> AuthorizeDocumentAsync(string documentId, bool requireEdit)
+        {
+            if (documentId.StartsWith("guest-", StringComparison.Ordinal))
+                return DocumentAccessLevel.Editor;
+            if (!int.TryParse(documentId, out var id))
+                throw new HubException("Document was not found or access was denied.");
+            var access = await _authorization.GetAccessAsync(id, Context.User ?? new ClaimsPrincipal(), Context.ConnectionAborted);
+            var allowed = requireEdit
+                ? access is DocumentAccessLevel.Owner or DocumentAccessLevel.Editor
+                : access is DocumentAccessLevel.Owner or DocumentAccessLevel.Editor or DocumentAccessLevel.Viewer;
+            if (!allowed)
+                throw new HubException(requireEdit ? "You do not have permission to edit this document." : "Document was not found or access was denied.");
+            return access;
+        }
+
+        private void EnsureJoinedTo(string documentId)
+        {
+            if (_presenceTracker.GetDocumentIdForConnection(Context.ConnectionId) != documentId)
+                throw new HubException("Join the document before sending updates.");
         }
     }
 }
