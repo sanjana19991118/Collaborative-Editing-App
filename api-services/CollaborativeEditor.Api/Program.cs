@@ -1,5 +1,6 @@
 using CollaborativeEditor.Api.Data;
 using CollaborativeEditor.Api.Hubs;
+using CollaborativeEditor.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -54,6 +55,7 @@ builder.Services.AddSignalR(options =>
     options.EnableDetailedErrors = builder.Environment.IsDevelopment();
     options.MaximumReceiveMessageSize = 1024 * 1024; // 1 MB for Yjs updates
 });
+builder.Services.AddSingleton<DocumentPresenceTracker>();
 
 builder.Services.AddCors(options =>
 {
