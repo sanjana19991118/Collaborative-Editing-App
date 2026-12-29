@@ -33,15 +33,12 @@
 }
 
 .workspace-brand__mark {
-  display: grid;
+  display: block;
   width: 30px;
   height: 30px;
-  place-items: center;
+  flex: 0 0 auto;
+  object-fit: cover;
   border-radius: 9px;
-  background: var(--accent-soft);
-  color: var(--ink-primary);
-  font-size: 15px;
-  font-weight: 750;
 }
 
 .workspace-user {
@@ -505,6 +502,13 @@
   gap: 6px;
   color: var(--text-muted);
   font-size: 12px;
+}
+
+.workspace-empty__emblem {
+  width: 46px;
+  height: 46px;
+  margin-bottom: 4px;
+  border-radius: 12px;
 }
 
 .workspace-empty strong {

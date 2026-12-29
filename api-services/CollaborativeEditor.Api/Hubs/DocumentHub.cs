@@ -144,6 +144,8 @@ namespace CollaborativeEditor.Api.Hubs
         {
             if (documentId.StartsWith("guest-", StringComparison.Ordinal))
                 return DocumentAccessLevel.Editor;
+            if (Context.User?.Identity?.IsAuthenticated != true)
+                throw new HubException("Sign in to access saved documents.");
             if (!int.TryParse(documentId, out var id))
                 throw new HubException("Document was not found or access was denied.");
             var access = await _authorization.GetAccessAsync(id, Context.User ?? new ClaimsPrincipal(), Context.ConnectionAborted);

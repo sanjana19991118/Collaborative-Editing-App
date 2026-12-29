@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import useAuth from '../auth/useAuth';
+import BrandEmblem from './BrandEmblem';
 import './LoginView.css';
 
-export default function LoginView() {
+export default function LoginView({ signInOnly = false }) {
   const { login, register, enterGuestMode } = useAuth();
+  const navigate = useNavigate();
   const [mode, setMode] = useState('login');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -32,10 +35,7 @@ export default function LoginView() {
   return (
     <main className="login-page">
       <section className="login-brand">
-        <span className="login-mark" aria-hidden="true">
-          <span />
-          <span />
-        </span>
+        <BrandEmblem className="login-mark" alt="Collabspace" />
         <p className="login-kicker">One workspace, together</p>
         <h1>Ideas move better when they’re shared.</h1>
         <p className="login-description">
@@ -50,9 +50,12 @@ export default function LoginView() {
 
       <section className="login-panel" aria-labelledby="login-title">
         <div className="login-panel__heading">
-          <p className="login-eyebrow">Welcome to Collabspace</p>
+          <div className="login-panel__brand">
+            <BrandEmblem className="login-panel__emblem" />
+            <p className="login-eyebrow">Welcome to Collabspace</p>
+          </div>
           <h2 id="login-title">{mode === 'login' ? 'Sign in to your workspace' : 'Create your workspace account'}</h2>
-          <p>Use your account or continue as a guest to explore.</p>
+          <p>{signInOnly ? 'Sign in to open this saved document.' : 'Use your account or continue as a guest to explore.'}</p>
         </div>
 
         <div className="login-tabs" role="tablist" aria-label="Authentication mode">
@@ -121,27 +124,32 @@ export default function LoginView() {
           </button>
         </form>
 
-        <div className="login-separator"><span>or</span></div>
-        <form
-          className="guest-form"
-          onSubmit={event => {
-            event.preventDefault();
-            enterGuestMode(guestName);
-          }}
-        >
-          <label htmlFor="guest-name">Try a local guest workspace</label>
-          <div className="guest-form__row">
-            <input
-              id="guest-name"
-              value={guestName}
-              onChange={event => setGuestName(event.target.value)}
-              maxLength={60}
-              placeholder="Choose a display name"
-            />
-            <button type="submit">Continue as guest</button>
-          </div>
-          <p>Guest uploads stay in this tab’s memory, are cleared on refresh, and aren’t sent to the server.</p>
-        </form>
+        {!signInOnly && (
+          <>
+            <div className="login-separator"><span>or</span></div>
+            <form
+              className="guest-form"
+              onSubmit={event => {
+                event.preventDefault();
+                enterGuestMode(guestName);
+                navigate('/workspace', { replace: true });
+              }}
+            >
+              <label htmlFor="guest-name">Try a local guest workspace</label>
+              <div className="guest-form__row">
+                <input
+                  id="guest-name"
+                  value={guestName}
+                  onChange={event => setGuestName(event.target.value)}
+                  maxLength={60}
+                  placeholder="Choose a display name"
+                />
+                <button type="submit">Continue as guest</button>
+              </div>
+              <p>Guest uploads stay in this tab’s memory, are cleared on refresh, and aren’t sent to the server.</p>
+            </form>
+          </>
+        )}
       </section>
     </main>
   );

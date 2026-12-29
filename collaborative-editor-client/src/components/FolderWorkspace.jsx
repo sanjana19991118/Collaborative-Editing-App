@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import useAuth from '../auth/useAuth';
+import BrandEmblem from './BrandEmblem';
 import './FolderWorkspace.css';
 
 const SUPPORTED_FORMATS = [
@@ -392,7 +393,7 @@ export default function FolderWorkspace() {
     <main className="workspace-page">
       <header className="workspace-header">
         <Link className="workspace-brand" to="/workspace" aria-label="Collabspace home">
-          <span className="workspace-brand__mark" aria-hidden="true">C</span>
+          <BrandEmblem className="workspace-brand__mark" />
           <span>Collabspace</span>
         </Link>
         <div className="workspace-user">
@@ -519,6 +520,7 @@ export default function FolderWorkspace() {
             <p className="workspace-empty">Loading your workspace…</p>
           ) : visibleEntries.length === 0 ? (
             <div className="workspace-empty">
+              {!search && <BrandEmblem className="workspace-empty__emblem" />}
               <strong>{search ? 'No matching files' : 'Your workspace is ready'}</strong>
               <p>{search ? 'Try a different search.' : 'Upload files or a folder to see them here.'}</p>
             </div>

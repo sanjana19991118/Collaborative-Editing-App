@@ -142,6 +142,6 @@ npm run lint
 
 ## Troubleshooting
 
-- **`AddressInUseException` on port 5149:** Another API process is already listening there. Stop the specific process using that port or choose a different API URL and update `VITE_API_BASE_URL` and `VITE_SIGNALR_HUB_URL` to match.
+- **`AddressInUseException` on port 5149:** Run only one API instance. In PowerShell, identify the listener with `Get-NetTCPConnection -LocalPort 5149 -State Listen | Select-Object LocalAddress,LocalPort,OwningProcess`, then stop that specific API process with `Stop-Process -Id <PID>` before starting another. Avoid stopping a PID until you confirm it is `CollaborativeEditor.Api`.
 - **Two-tab collaboration testing:** Sign in to access server-backed uploads and document content, then open the same document link in another tab. Each tab has a session identity for presence. Guest uploads are local to that tab, are cleared on refresh, and are not sent to the server; use guest mode only for local UI testing, not for sharing uploaded content across tabs.
 - **SignalR connection failures:** Confirm the API is running at the configured hub URL and that the frontend origin is allowed by the API's development CORS policy (`http://localhost:5173` or `http://127.0.0.1:5173` by default).

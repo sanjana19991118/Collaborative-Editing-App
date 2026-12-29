@@ -18,6 +18,7 @@ import LinkExtension from '@tiptap/extension-link';
 import JSZip from 'jszip';
 import * as XLSX from 'xlsx';
 import useAuth from '../auth/useAuth';
+import BrandEmblem from './BrandEmblem';
 import {
   applyAwarenessUpdate,
   Awareness,
@@ -813,6 +814,10 @@ export default function Editor({
     <main className="editor-page">
       <header className="editor-header">
         <div>
+          <div className="editor-brand" aria-label="Collabspace">
+            <BrandEmblem className="editor-brand__mark" />
+            <span>Collabspace</span>
+          </div>
           <button
             className="editor-back-link"
             type="button"
@@ -870,9 +875,12 @@ export default function Editor({
         }}>
           <section className="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title">
             <header className="share-modal__header">
-              <div>
-                <p className="share-modal__eyebrow">Document access</p>
-                <h2 id="share-modal-title">Share this document</h2>
+              <div className="share-modal__identity">
+                <BrandEmblem className="share-modal__emblem" />
+                <div>
+                  <p className="share-modal__eyebrow">Document access</p>
+                  <h2 id="share-modal-title">Share this document</h2>
+                </div>
               </div>
               <button className="share-modal__close" type="button" aria-label="Close share dialog" onClick={() => setShareOpen(false)}>×</button>
             </header>
@@ -964,7 +972,12 @@ export default function Editor({
                             </li>
                           ))}
                         </ul>
-                      ) : !shareError && <p className="share-muted">No people with access yet.</p>}
+                      ) : !shareError && (
+                        <div className="share-empty">
+                          <BrandEmblem className="share-empty__emblem" />
+                          <p className="share-muted">No one else has access yet. Send an invite to collaborate.</p>
+                        </div>
+                      )}
                 </div>
               </>
             )}

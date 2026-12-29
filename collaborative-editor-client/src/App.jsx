@@ -11,6 +11,17 @@ function DocumentRoute() {
   const { auth } = useAuth();
   const location = useLocation();
 
+  if (auth?.isGuest && !String(id).startsWith('guest-')) {
+    const returnTo = location.pathname + location.search;
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: returnTo, returnTo, requireSignIn: true }}
+      />
+    );
+  }
+
   if (!auth) {
     const returnTo = location.pathname + location.search;
     return <Navigate to="/login" replace state={{ from: returnTo, returnTo }} />;
@@ -30,7 +41,10 @@ function DocumentRoute() {
 function LoginRoute() {
   const { auth } = useAuth();
   const location = useLocation();
-  if (!auth?.token) return <LoginView />;
+  const requireSignIn = Boolean(location.state?.requireSignIn);
+  if (!auth?.token && (!auth?.isGuest || requireSignIn)) {
+    return <LoginView signInOnly={requireSignIn} />;
+  }
   return <Navigate to={location.state?.returnTo || location.state?.from || '/workspace'} replace />;
 }
 
